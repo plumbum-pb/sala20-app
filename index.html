@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sala20 – rezerwacja sal | Prosty Biznes</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Logo Prosty Biznes" class="logo">
+      <h1>Sala20 <span>rezerwacja sal</span></h1>
+    </div>
+    <div class="user">
+      <label for="userSelect">Zalogowany jako (symulacja):</label>
+      <select id="userSelect"></select>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Widoki aplikacji">
+    <button role="tab" id="tabCalendar" aria-selected="true" aria-controls="viewCalendar">Kalendarz sal</button>
+    <button role="tab" id="tabMine" aria-selected="false" aria-controls="viewMine">Moje rezerwacje</button>
+  </nav>
+
+  <main>
+    <section id="viewCalendar" role="tabpanel" aria-labelledby="tabCalendar">
+      <div class="controls">
+        <button id="prevDay" class="btn" aria-label="Poprzedni dzień">&larr;</button>
+        <input type="date" id="dateInput" aria-label="Wybierz dzień">
+        <button id="nextDay" class="btn" aria-label="Następny dzień">&rarr;</button>
+        <button id="todayBtn" class="btn">Dziś</button>
+        <button id="newBtn" class="btn primary">+ Nowa rezerwacja</button>
+      </div>
+      <h2 id="dayTitle" class="day-title"></h2>
+      <ul class="legend" aria-label="Legenda">
+        <li><span class="swatch free"></span> Wolna</li>
+        <li><span class="swatch busy"></span> Zajęta</li>
+        <li><span class="swatch mine"></span> Twoja rezerwacja</li>
+        <li><span class="swatch past"></span> Minęła</li>
+      </ul>
+      <p id="emptyMsg" class="notice" hidden>Brak wolnych terminów w wybranym dniu. Wybierz inny dzień.</p>
+      <div id="grid" class="grid" aria-label="Dostępność sal"></div>
+    </section>
+
+    <section id="viewMine" role="tabpanel" aria-labelledby="tabMine" hidden>
+      <h2>Moje rezerwacje</h2>
+      <p id="mineEmpty" class="notice" hidden>Nie masz jeszcze żadnych rezerwacji.</p>
+      <ul id="mineList" class="mine-list"></ul>
+    </section>
+  </main>
+
+  <footer>
+    Wersja demonstracyjna – dane zapisywane w przeglądarce (localStorage). Akceptacja rezerwacji klientów zewnętrznych (FR5) w kolejnej iteracji.
+  </footer>
+
+  <dialog id="bookDialog" aria-labelledby="bookTitle">
+    <form id="bookForm" novalidate>
+      <h2 id="bookTitle">Nowa rezerwacja</h2>
+      <label>Sala <select id="fRoom" required></select></label>
+      <label>Data <input type="date" id="fDate" required></label>
+      <div class="row2">
+        <label>Od <select id="fStart" required></select></label>
+        <label>Do <select id="fEnd" required></select></label>
+      </div>
+      <label>Cel spotkania (opcjonalnie) <input type="text" id="fPurpose" maxlength="60"></label>
+      <p id="formError" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancelBook" class="btn">Anuluj</button>
+        <button type="submit" class="btn primary">Zarezerwuj</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog" aria-labelledby="confirmTitle">
+    <h2 id="confirmTitle">Anulować rezerwację?</h2>
+    <p id="confirmText"></p>
+    <div class="actions">
+      <button id="confirmNo" class="btn">Nie</button>
+      <button id="confirmYes" class="btn danger">Tak, anuluj</button>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

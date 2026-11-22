@@ -1,0 +1,7 @@
+# Prompty użyte do wygenerowania aplikacji (Lab 2, zad. 2)
+
+**Prompt 1 – kontekst i wymagania (karty FR1–FR3 z kolumny To Do)**
+> Jesteś doświadczonym programistą front-end. Napisz kompletną aplikację webową Sala20 do rezerwacji sal szkoleniowych firmy Prosty Biznes w technologii HTML5, CSS3 i czystego JavaScriptu (bez frameworków i bez serwera), jako trzy pliki: index.html, style.css, app.js. Dane przechowuj w localStorage. Aplikacja ma 6 jednakowych sal (po 3 na dwóch piętrach, ok. 20 osób), sloty godzinowe 8:00–20:00. Zaimplementuj: (FR1) kalendarz dostępności sal dla wybranego dnia z oznaczeniem terminów wolnych, zajętych, własnych i minionych oraz komunikatem o braku wolnych terminów; (FR2) rezerwację sali z wyborem sali, daty i godzin, kontrolą kolizji terminów i czytelnymi komunikatami błędów po polsku – rezerwacja klienta wewnętrznego jest potwierdzana automatycznie, klienta zewnętrznego ma status „oczekuje na akceptację”; (FR3) listę własnych rezerwacji z możliwością anulowania (z potwierdzeniem), po której termin znów jest wolny. Użytkownika symuluj listą wyboru (klient wewnętrzny / zewnętrzny).
+
+**Prompt 2 – wymagania niefunkcjonalne (NFP)**
+> Interfejs po polsku, responsywny (od 360 px do 1920 px, bez poziomego przewijania), czytelne kontrasty i obsługa klawiatury, działanie w Chrome, Firefox, Edge i Safari. Paleta: morski #0F4C5C i pomarańczowy #E36414, logo Prosty Biznes w nagłówku.
