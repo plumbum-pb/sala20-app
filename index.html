@@ -15,6 +15,7 @@
     <div class="user">
       <label for="userSelect">Zalogowany jako (symulacja):</label>
       <select id="userSelect"></select>
+      <button type="button" id="regBtn" class="btn">Zarejestruj konto</button>
     </div>
   </header>
 
@@ -79,6 +80,19 @@
       <button id="confirmNo" class="btn">Nie</button>
       <button id="confirmYes" class="btn danger">Tak, anuluj</button>
     </div>
+  </dialog>
+
+  <dialog id="regDialog" aria-labelledby="regTitle">
+    <form id="regForm" novalidate>
+      <h2 id="regTitle">Rejestracja konta klienta zewnętrznego</h2>
+      <label>Imię i nazwisko <input type="text" id="regName" maxlength="60" autocomplete="name" required></label>
+      <label>Adres e-mail <input type="text" id="regEmail" maxlength="80" inputmode="email" autocomplete="email" required></label>
+      <p id="regError" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="cancelReg" class="btn">Anuluj</button>
+        <button type="submit" class="btn primary">Zarejestruj</button>
+      </div>
+    </form>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
