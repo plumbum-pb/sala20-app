@@ -1,5 +1,5 @@
 'use strict';
-/* Sala20 – rezerwacja sal (FR1–FR3). Dane w localStorage, użytkownik symulowany. */
+/* Sala20 – rezerwacja sal (FR1–FR4). Dane w localStorage, użytkownik symulowany. */
 
 const START_H = 8, END_H = 20; // sloty godzinowe 8:00–20:00
 const STORAGE_KEY = 'sala20.v1';
@@ -8,9 +8,9 @@ const ROOMS = [
   { id: '101', name: 'Sala 101', floor: 1 }, { id: '102', name: 'Sala 102', floor: 1 }, { id: '103', name: 'Sala 103', floor: 1 },
   { id: '201', name: 'Sala 201', floor: 2 }, { id: '202', name: 'Sala 202', floor: 2 }, { id: '203', name: 'Sala 203', floor: 2 }
 ];
-const USERS = {
-  u1: { name: 'Anna Kowalska', type: 'internal', label: 'Klient wewnętrzny' },
-  u2: { name: 'Jan Nowak', type: 'external', label: 'Klient zewnętrzny' }
+const BASE_USERS = {
+  u1: { name: 'Anna Kowalska', type: 'internal', label: 'Klient wewnętrzny', email: 'anna.kowalska@prostybiznes.pl' },
+  u2: { name: 'Jan Nowak', type: 'external', label: 'Klient zewnętrzny', email: 'jan.nowak@example.com' }
 };
 const STATUS_LABEL = { confirmed: 'Potwierdzona', pending: 'Oczekuje na akceptację', cancelled: 'Anulowana' };
 
@@ -26,7 +26,8 @@ const shortDate = iso => parseISO(iso).toLocaleDateString('pl-PL', { weekday: 's
 const roomName = id => (ROOMS.find(r => r.id === id) || {}).name || id;
 
 /* ---------- stan i zapis ---------- */
-let state = { reservations: [], userId: 'u1', date: todayISO() };
+let state = { reservations: [], userId: 'u1', date: todayISO(), extraUsers: {} };
+const allUsers = () => Object.assign({}, BASE_USERS, state.extraUsers);
 
 function seed() {
   const t = todayISO(), n = addDays(t, 1);
@@ -41,12 +42,16 @@ function seed() {
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) { const o = JSON.parse(raw); if (Array.isArray(o.reservations)) { state.reservations = o.reservations; state.userId = USERS[o.userId] ? o.userId : 'u1'; return; } }
+    if (raw) { const o = JSON.parse(raw); if (Array.isArray(o.reservations)) {
+      state.reservations = o.reservations;
+      state.extraUsers = o.extraUsers && typeof o.extraUsers === 'object' ? o.extraUsers : {};
+      state.userId = allUsers()[o.userId] ? o.userId : 'u1'; return;
+    } }
   } catch (e) { /* brak dostępu do storage – tryb w pamięci */ }
   state.reservations = seed();
 }
 function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ reservations: state.reservations, userId: state.userId })); } catch (e) { /* ignoruj */ }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ reservations: state.reservations, userId: state.userId, extraUsers: state.extraUsers })); } catch (e) { /* ignoruj */ }
 }
 
 /* ---------- logika rezerwacji ---------- */
@@ -75,7 +80,7 @@ function validate(roomId, date, start, end) {
 function createReservation(roomId, date, start, end, title) {
   const err = validate(roomId, date, start, end);
   if (err) return { error: err };
-  const internal = USERS[state.userId].type === 'internal';
+  const internal = allUsers()[state.userId].type === 'internal';
   const r = { id: 'r' + Date.now() + Math.floor(Math.random() * 1000), roomId, date, start, end, userId: state.userId, title: title || '', status: internal ? 'confirmed' : 'pending' };
   state.reservations.push(r); save();
   return { ok: r };
@@ -83,6 +88,24 @@ function createReservation(roomId, date, start, end, title) {
 function cancelReservation(id) {
   const r = state.reservations.find(x => x.id === id);
   if (r) { r.status = 'cancelled'; save(); }
+}
+
+/* FR4 – rejestracja konta klienta zewnętrznego */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function validateRegistration(name, email) {
+  if (name.trim().length < 3) return 'Podaj imię i nazwisko (co najmniej 3 znaki).';
+  if (!EMAIL_RE.test(email.trim())) return 'Podaj poprawny adres e-mail, np. jan.kowalski@firma.pl.';
+  const used = Object.values(allUsers()).some(u => u.email.toLowerCase() === email.trim().toLowerCase());
+  if (used) return 'Konto z tym adresem e-mail już istnieje. Użyj innego adresu lub wybierz istniejące konto z listy.';
+  return null;
+}
+function registerUser(name, email) {
+  const err = validateRegistration(name, email);
+  if (err) return { error: err };
+  const id = 'e' + Date.now();
+  state.extraUsers[id] = { name: name.trim(), type: 'external', label: 'Klient zewnętrzny', email: email.trim() };
+  state.userId = id; save();
+  return { ok: id };
 }
 
 /* ---------- DOM ---------- */
@@ -180,6 +203,22 @@ function askCancel(r) {
   $('confirmDialog').showModal();
 }
 
+function renderUserSelect() {
+  fillSelect($('userSelect'), Object.entries(allUsers()).map(([id, u]) => [id, `${u.name} (${u.label})`]), state.userId);
+}
+function openRegister() {
+  $('regName').value = ''; $('regEmail').value = ''; $('regError').hidden = true;
+  $('regDialog').showModal();
+}
+function submitRegister(e) {
+  e.preventDefault();
+  const res = registerUser($('regName').value, $('regEmail').value);
+  if (res.error) { const er = $('regError'); er.textContent = res.error; er.hidden = false; return; }
+  $('regDialog').close();
+  renderUserSelect(); renderAll();
+  toast('Konto utworzone. Zalogowano jako ' + allUsers()[res.ok].name + '.');
+}
+
 /* ---------- widoki i start ---------- */
 function showTab(name) {
   const cal = name === 'calendar';
@@ -190,8 +229,11 @@ function renderAll() { renderCalendar(); renderMine(); }
 
 function init() {
   load();
-  fillSelect($('userSelect'), Object.entries(USERS).map(([id, u]) => [id, `${u.name} (${u.label})`]), state.userId);
+  renderUserSelect();
   $('userSelect').addEventListener('change', e => { state.userId = e.target.value; save(); renderAll(); });
+  $('regBtn').addEventListener('click', openRegister);
+  $('regForm').addEventListener('submit', submitRegister);
+  $('cancelReg').addEventListener('click', () => $('regDialog').close());
   $('tabCalendar').addEventListener('click', () => showTab('calendar'));
   $('tabMine').addEventListener('click', () => showTab('mine'));
   $('prevDay').addEventListener('click', () => { state.date = addDays(state.date, -1); renderCalendar(); });

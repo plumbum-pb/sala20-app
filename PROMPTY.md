@@ -5,3 +5,6 @@
 
 **Prompt 2 – wymagania niefunkcjonalne (NFP)**
 > Interfejs po polsku, responsywny (od 360 px do 1920 px, bez poziomego przewijania), czytelne kontrasty i obsługa klawiatury, działanie w Chrome, Firefox, Edge i Safari. Paleta: morski #0F4C5C i pomarańczowy #E36414, logo Prosty Biznes w nagłówku.
+
+**Prompt 3 – iteracja (zad. 4): karta FR4 „Rejestracja konta klienta zewnętrznego”**
+> Rozbuduj istniejącą aplikację Sala20 (pliki index.html, style.css, app.js – wklejone poniżej) o funkcję FR4: przycisk „Zarejestruj konto” w nagłówku otwiera okno z formularzem (imię i nazwisko, adres e-mail). Walidacja: imię i nazwisko co najmniej 3 znaki, poprawny format e-mail, adres e-mail musi być unikalny (komunikat po polsku z przyczyną i wskazówką, co zrobić). Po udanej rejestracji utwórz konto klienta zewnętrznego, zapisz je w localStorage, dodaj do listy użytkowników i automatycznie przełącz na nowe konto, pokazując potwierdzenie. Nie zmieniaj działania FR1–FR3. Zwróć tylko zmienione fragmenty plików.
